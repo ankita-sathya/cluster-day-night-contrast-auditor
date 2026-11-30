@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluster Day-Night Contrast Auditor</title>
+    <style>
+        body {
+            background-color: #333;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+        textarea, button, pre {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        pre {
+            background-color: #444;
+            color: #fff;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cluster Day-Night Contrast Auditor</h1>
+    <textarea id="input" rows="10">
+{
+    "day_theme": {
+        "colors": {
+            "red": 255,
+            "green": 255,
+            "blue": 255
+        }
+    },
+    "night_theme": {
+        "colors": {
+            "red": 50,
+            "green": 50,
+            "blue": 50
+        }
+    }
+}
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        function evaluateLuminance(theme) {
+            return Object.values(theme['colors']).reduce((a, b) => a + b, 0) / Object.keys(theme['colors']).length;
+        }
+
+        function evaluateGlare(theme) {
+            const values = Object.values(theme['colors']);
+            return Math.max(...values) / Math.min(...values);
+        }
+
+        function evaluateContrast(theme) {
+            const values = Object.values(theme['colors']);
+            const minVal = Math.min(...values);
+            return minVal !== 0 ? Math.max(...values) / minVal : Infinity;
+        }
+
+        function demo() {
+            const input = document.getElementById('input').value;
+            const data = JSON.parse(input);
+            const dayTheme = data.day_theme;
+            const nightTheme = data.night_theme;
+            return {
+                'day_luminance': evaluateLuminance(dayTheme),
+                'night_luminance': evaluateLuminance(nightTheme),
+                'day_glare': evaluateGlare(dayTheme),
+                'night_glare': evaluateGlare(nightTheme),
+                'day_contrast': evaluateContrast(dayTheme),
+                'night_contrast': evaluateContrast(nightTheme)
+            };
+        }
+
+        document.getElementById('run').addEventListener('click', () => {
+            const result = demo();
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        });
+
+        window.onload = () => {
+            const result = demo();
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        };
+    </script>
+</body>
+</html>
